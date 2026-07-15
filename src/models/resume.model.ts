@@ -68,6 +68,16 @@ const resumeSchema = new mongoose.Schema<IResume>({
  certification:{
   type:[ String],
   default:[]
+ },
+ atsAnalysis:{
+  type:{
+   atsScore:Number,
+   summary:String,
+   strengths:[String],
+   improvements:[String],
+   recommendations:[String]
+  },
+  default:null
  }
 },{
  timestamps:true

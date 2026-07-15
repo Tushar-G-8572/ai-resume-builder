@@ -44,6 +44,7 @@ export interface IResume{
  skills: string[];
  education: IEducation[];
  certification?: string[];
+ atsAnalysis: {};
  createdAt?: Date
  updatedAt?: Date
 }

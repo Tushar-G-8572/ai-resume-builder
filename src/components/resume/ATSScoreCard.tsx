@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { getATSScore } from "@/apis/ai.api";
+import { updateResume as apiUpdateResume } from "@/apis/resume.api";
 import { useResumeStore, ResumeData, WorkExperience, Project, Education } from "@/store/resume.store";
+import { useParams } from "next/navigation";
 import { CheckCircle2, AlertTriangle, Lightbulb, Loader2, BarChart2, RefreshCw } from "lucide-react";
 
 interface ATSData {
@@ -15,11 +17,12 @@ interface ATSData {
 
 function buildResumeText(resume: ResumeData): string {
   const lines: string[] = [];
+  console.log(resume.personalInfo)
   const p = resume.personalInfo || {};
-  if (p.fullName) lines.push(p.fullName);
-  if (p.jobTitle) lines.push(p.jobTitle);
+  if (p.fullname) lines.push(p.fullname);
+  // if (p.jobTitle) lines.push(p.jobTitle);
   if (p.email) lines.push(p.email);
-  if (p.phone) lines.push(p.phone);
+  if (p.mobile) lines.push(p.mobile);
   if (p.location) lines.push(p.location);
   if (resume.summary) lines.push("\nSUMMARY\n" + resume.summary);
   if (resume.workExperience?.length) {
@@ -87,7 +90,9 @@ function ScoreRing({ score }: { score: number }) {
 }
 
 export default function ATSReview() {
-  const { resume } = useResumeStore();
+  const params = useParams();
+  const resumeId = params?.resumeId as string;
+  const { resume, updateSection, setSaveStatus } = useResumeStore();
   const [data, setData] = useState<ATSData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -107,6 +112,17 @@ export default function ATSReview() {
         parsed = raw as ATSData;
       }
       setData(parsed);
+      updateSection("atsAnalysis", parsed);
+
+      if (resumeId) {
+        setSaveStatus("saving");
+        try {
+          await apiUpdateResume(resumeId, { atsAnalysis: parsed });
+          setSaveStatus("saved");
+        } catch {
+          setSaveStatus("error");
+        }
+      }
     } catch {
       setError("Failed to analyze resume. Please try again.");
     } finally {

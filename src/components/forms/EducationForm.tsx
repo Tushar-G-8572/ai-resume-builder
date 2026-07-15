@@ -29,8 +29,8 @@ export default function EducationForm() {
     const cleaned = list.map((item) => ({
       institute: item.institute || "",
       degree: item.degree || "",
-      startDate: item.startYear || "",
-      endDate: item.endYear || "",
+      startDate: item.startDate || "",
+      endDate: item.endDate || "",
     }));
 
     updateSection("education", list);
@@ -51,8 +51,8 @@ export default function EducationForm() {
       const cleaned = list.map((item) => ({
         institute: item.institute || "",
         degree: item.degree || "",
-        startDate: item.startYear || "",
-        endDate: item.endYear || "",
+        startDate: item.startDate || "",
+        endDate: item.endDate || "",
       }));
 
       updateSection("education", list);
@@ -78,8 +78,8 @@ export default function EducationForm() {
       id: uid(),
       degree: "",
       institute: "",
-      startYear: "",
-      endYear: "",
+      startDate: "",
+      endDate: "",
       cgpa: "",
       open: true,
     };
@@ -204,8 +204,8 @@ export default function EducationForm() {
                     className="input-base"
                     placeholder="2020"
                     maxLength={4}
-                    value={entry.startYear}
-                    onChange={(e) => updateField(entry.id, "startYear", e.target.value)}
+                    value={entry.startDate}
+                    onChange={(e) => updateField(entry.id, "startDate", e.target.value)}
                   />
                 </div>
 
@@ -215,8 +215,8 @@ export default function EducationForm() {
                     className="input-base"
                     placeholder="2024"
                     maxLength={4}
-                    value={entry.endYear}
-                    onChange={(e) => updateField(entry.id, "endYear", e.target.value)}
+                    value={entry.endDate}
+                    onChange={(e) => updateField(entry.id, "endDate", e.target.value)}
                   />
                 </div>
 
@@ -238,11 +238,18 @@ export default function EducationForm() {
       <button
         type="button"
         className="btn btn-outline"
-        onClick={() => handleUpdateEducation(entries)}
-        style={{ alignSelf: "flex-start" }}
+        onClick={addEntry}
       >
         <Plus size={14} />
         Add Education
+      </button>
+      <button
+        type="button"
+        className="btn btn-outline"
+        onClick={() => handleUpdateEducation(entries)}
+        style={{ backgroundColor: "#222", color:'white' }}
+      >
+        Apply Education
       </button>
     </div>
   );

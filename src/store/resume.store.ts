@@ -33,9 +33,17 @@ export interface Education {
   id: string;
   degree: string;
   institute: string;
-  startYear: string;
-  endYear: string;
+  startDate: string;
+  endDate: string;
   cgpa: string;
+}
+
+export interface ATSAnalysis {
+  atsScore: number;
+  summary: string;
+  strengths: string[];
+  improvements: string[];
+  recommendations: string[];
 }
 
 export interface ResumeData {
@@ -47,6 +55,7 @@ export interface ResumeData {
   projects: Project[];
   skills: string[];
   education: Education[];
+  atsAnalysis?: ATSAnalysis | null;
 }
 
 type SaveStatus = "saved" | "saving" | "error" | "idle";

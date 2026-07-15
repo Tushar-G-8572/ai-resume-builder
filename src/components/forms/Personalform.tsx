@@ -5,6 +5,8 @@ import { useResumeStore, PersonalInfo } from "@/store/resume.store";
 import { updateResume as apiUpdateResume } from "@/apis/resume.api";
 import { useParams } from "next/navigation";
 import { useEffect, useCallback, useRef } from "react";
+import { updateResume } from "@/apis/resume.api";
+
 import {
   User, Mail, Phone, MapPin, Globe, Briefcase,
 } from "lucide-react";
@@ -44,6 +46,19 @@ export default function PersonalForm() {
     }
   }, [resume.personalInfo, reset]);
 
+
+  const handleUpdateProfile = async (data: PersonalInfo) => {
+    updateSection("personalInfo", data);
+    if (!resumeId) return;
+
+    setSaveStatus("saving");
+    try {
+      await apiUpdateResume(resumeId, { personalInfo: data });
+      setSaveStatus("saved");
+    } catch {
+      setSaveStatus("error");
+    }
+  };
   
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -80,7 +95,7 @@ export default function PersonalForm() {
 
   return (
     <form
-      onSubmit={handleSubmit(save)}
+      onSubmit={handleSubmit(handleUpdateProfile)}
       id="personal-form"
       style={{ display: "flex", flexDirection: "column", gap: 0 }}
     >
@@ -125,11 +140,20 @@ export default function PersonalForm() {
         ))}
       </div>
 
+      <button
+        type="submit"
+        className="btn  btn-outline"
+        style={{ backgroundColor: "#222", color:'white', marginTop:"20px" }}
+      >
+        Apply Info
+      </button>
+
       <style>{`
         @media (max-width: 640px) {
           .personal-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
     </form>
+
   );
 }
