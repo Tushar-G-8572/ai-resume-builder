@@ -29,14 +29,13 @@ export const generateSkills = async (payload: {
 
 export const generateProjectDescription = async (payload: {
   techStack: string[];
-  experienceLevel: string;
   jobTitle: string;
 }) => {
   const { data } = await api.post(
     "/api/ai/generate-project-description",
     payload
   );
-  return data?.data?.description || data?.data || "";
+  return data?.data?.projectDescription || data?.data || "";
 };
 
 export const getATSScore = async (resumeText: string) => {

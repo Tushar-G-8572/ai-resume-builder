@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Sparkles, Loader2, X, Check, Copy } from "lucide-react";
-import { generateSummary, generateExperience, generateProjectDescription, generateSkills } from "@/apis/ai.api";
+import { generateSummary} from "@/apis/ai.api";
 import { toast } from "sonner";
 
 export type AIContextType = "summary" | "experience" | "project" | "skills" | null;
@@ -31,6 +31,9 @@ export default function AIAssistantPanel({ context }: Props) {
   // Input states for fine-tuning before generation
   const [expLevel, setExpLevel] = useState("Mid-level");
   const [yearsExp, setYearsExp] = useState(3);
+  const [jobTitle, setJobTitle] = useState(context?.jobTitle || "Professional");
+  const [skillsInput, setSkillsInput] = useState(context?.skills?.join(", ") || "");
+
   
   if (!context) {
     return (
@@ -50,34 +53,19 @@ export default function AIAssistantPanel({ context }: Props) {
     try {
       let res = "";
       switch (context.type) {
-        case "summary":
+        case "summary": {
+          const parsedSkills = skillsInput
+            .split(",")
+            .map((skill) => skill.trim())
+            .filter(Boolean);
+
           res = await generateSummary({
-            jobTitle: context.jobTitle || "Professional",
+            jobTitle: jobTitle.trim() || context.jobTitle || "Professional",
             experienceLevel: expLevel,
-            skills: context.skills || [],
+            skills: parsedSkills.length > 0 ? parsedSkills : context.skills || [],
           });
           break;
-        case "experience":
-          res = await generateExperience({
-            jobRole: context.position || "Professional",
-            experienceLevel: context.experienceLevel || expLevel,
-            yearsOfExperience: context.yearsOfExperience ?? yearsExp,
-            techStack: context.techStack || [],
-          });
-          break;
-        case "project":
-          res = await generateProjectDescription({
-            jobTitle: context.title || "Project",
-            experienceLevel: expLevel,
-            techStack: context.techStack || [],
-          });
-          break;
-        case "skills":
-          res = await generateSkills({
-            jobTitle: context.jobTitle || "Professional",
-            experienceLevel: expLevel,
-          });
-          break;
+        }
       }
       setResult(res);
     } catch {
@@ -142,30 +130,57 @@ export default function AIAssistantPanel({ context }: Props) {
         </div>
 
         {/* Inputs */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
-          <div className="field">
-            <label className="label" style={{ color: "#7C3D2A" }}>Experience Level</label>
-            <select 
-              className="input-base" 
-              value={expLevel} 
-              onChange={(e) => setExpLevel(e.target.value)}
-              style={{ background: "#fff", borderColor: "#FEDAD0" }}
-            >
-              <option value="Fresher">Fresher (0 years)</option>
-              <option value="Junior">Junior (1-2 years)</option>
-              <option value="Mid-level">Mid-level (3-5 years)</option>
-              <option value="Senior">Senior (5+ years)</option>
-              <option value="Lead/Manager">Lead / Manager</option>
-            </select>
-          </div>
-          
+
+        <div className="field">
+          {context.type === "summary" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
+              <div className="field" style={{ marginBottom: 0 }}>
+                <label className="label" style={{ color: "#7C3D2A" }}>Job Title</label>
+                <input
+                  type="text"
+                  className="input-base"
+                  value={jobTitle}
+                  onChange={(e) => setJobTitle(e.target.value)}
+                  placeholder="e.g. Software Engineer"
+                  style={{ background: "#fff", borderColor: "#FEDAD0" }}
+                />
+              </div>
+
+              <div className="field" style={{ marginBottom: 0 }}>
+                <label className="label" style={{ color: "#7C3D2A" }}>Skills</label>
+                <textarea
+                  className="input-base"
+                  value={skillsInput}
+                  onChange={(e) => setSkillsInput(e.target.value)}
+                  placeholder="e.g. React, Next.js, TypeScript"
+                  rows={4}
+                  style={{ background: "#fff", borderColor: "#FEDAD0", resize: "vertical" }}
+                />
+              </div>
+
+              <label className="label" style={{ color: "#7C3D2A" }}>Experience Level</label>
+              <select
+                className="input-base"
+                value={expLevel}
+                onChange={(e) => setExpLevel(e.target.value)}
+                style={{ background: "#fff", borderColor: "#FEDAD0" }}
+              >
+                <option value="Fresher">Fresher (0 years)</option>
+                <option value="Junior">Junior (1-2 years)</option>
+                <option value="Mid-level">Mid-level (3-5 years)</option>
+                <option value="Senior">Senior (5+ years)</option>
+                <option value="Lead/Manager">Lead / Manager</option>
+              </select>
+            </div>
+          )}
+
           {context.type === "experience" && (
             <div className="field">
               <label className="label" style={{ color: "#7C3D2A" }}>Years at Role</label>
-              <input 
+              <input
                 type="number"
-                className="input-base" 
-                value={yearsExp} 
+                className="input-base"
+                value={yearsExp}
                 onChange={(e) => setYearsExp(Number(e.target.value))}
                 min={0}
                 style={{ background: "#fff", borderColor: "#FEDAD0" }}
@@ -173,6 +188,7 @@ export default function AIAssistantPanel({ context }: Props) {
             </div>
           )}
         </div>
+        
 
         <button 
           className="btn btn-accent" 

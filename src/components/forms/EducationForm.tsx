@@ -25,13 +25,41 @@ export default function EducationForm() {
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const handleUpdateEducation = async (list: EntryState[]) => {
+    const cleaned = list.map((item) => ({
+      institute: item.institute || "",
+      degree: item.degree || "",
+      startDate: item.startYear || "",
+      endDate: item.endYear || "",
+    }));
+
+    updateSection("education", list);
+
+    if (!resumeId) return;
+    setSaveStatus("saving");
+
+    try {
+      await apiUpdateResume(resumeId, { education: cleaned });
+      setSaveStatus("saved");
+    } catch {
+      setSaveStatus("error");
+    }
+  };
+
   const persist = useCallback(
-    async (list: Education[]) => {
+    async (list: EntryState[]) => {
+      const cleaned = list.map((item) => ({
+        institute: item.institute || "",
+        degree: item.degree || "",
+        startDate: item.startYear || "",
+        endDate: item.endYear || "",
+      }));
+
       updateSection("education", list);
       if (!resumeId) return;
       setSaveStatus("saving");
       try {
-        await apiUpdateResume(resumeId, { education: list });
+        await apiUpdateResume(resumeId, { education: cleaned });
         setSaveStatus("saved");
       } catch {
         setSaveStatus("error");
@@ -42,8 +70,7 @@ export default function EducationForm() {
 
   const debouncedSave = (list: EntryState[]) => {
     if (timerRef.current) clearTimeout(timerRef.current);
-    const clean: Education[] = list.map(({ open: _open, ...rest }) => rest);
-    timerRef.current = setTimeout(() => persist(clean), 1200);
+    timerRef.current = setTimeout(() => persist(list), 1200);
   };
 
   const addEntry = () => {
@@ -100,7 +127,7 @@ export default function EducationForm() {
 
       {entries.map((entry, idx) => (
         <div
-          key={entry.id}
+          key={idx}
           className="card fade-in"
           style={{ padding: 0, overflow: "hidden" }}
         >
@@ -208,7 +235,12 @@ export default function EducationForm() {
         </div>
       ))}
 
-      <button type="button" className="btn btn-outline" onClick={addEntry} style={{ alignSelf: "flex-start" }}>
+      <button
+        type="button"
+        className="btn btn-outline"
+        onClick={() => handleUpdateEducation(entries)}
+        style={{ alignSelf: "flex-start" }}
+      >
         <Plus size={14} />
         Add Education
       </button>

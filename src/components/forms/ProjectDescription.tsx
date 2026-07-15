@@ -5,6 +5,7 @@ import { useResumeStore, Project } from "@/store/resume.store";
 import { updateResume as apiUpdateResume } from "@/apis/resume.api";
 import { useParams } from "next/navigation";
 import { Plus, Trash2, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import { generateProjectDescription } from "@/apis/ai.api";
 
 function uid() {
   return Math.random().toString(36).slice(2);
@@ -38,6 +39,28 @@ export default function ProjectsForm({ onAIRequest }: Props) {
   );
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleProjectDescription = async (context: {
+    index: number;
+    title: string;
+    techStack: string[];
+  }) => {
+    try {
+      const generated = await generateProjectDescription({
+        jobTitle: context.title || "Project",
+        techStack: context.techStack || [],
+      });
+
+      const updated = entries.map((entry, idx) =>
+        idx === context.index ? { ...entry, description: generated } : entry
+      );
+
+      setEntries(updated);
+      debouncedSave(updated);
+    } catch {
+      console.error("Failed to generate project description");
+    }
+  };
 
   const persist = useCallback(
     async (list: Project[]) => {
@@ -124,7 +147,7 @@ export default function ProjectsForm({ onAIRequest }: Props) {
 
       {entries.map((entry, idx) => (
         <div
-          key={entry.id}
+          key={idx}
           className="card fade-in"
           style={{ padding: 0, overflow: "hidden" }}
         >
@@ -243,12 +266,22 @@ export default function ProjectsForm({ onAIRequest }: Props) {
                     <button
                       type="button"
                       className="btn btn-accent btn-sm"
+                      // onClick={() =>
+                      //   onAIRequest({
+                      //     type: "project",
+                      //     index: idx,
+                      //     title: entry.title,
+                      //     techStack: entry.techInput.split(",").map((s) => s.trim()).filter(Boolean),
+                      //   })
+                      // }
                       onClick={() =>
-                        onAIRequest({
-                          type: "project",
+                        handleProjectDescription({
                           index: idx,
                           title: entry.title,
-                          techStack: entry.techInput.split(",").map((s) => s.trim()).filter(Boolean),
+                          techStack: entry.techInput
+                            .split(",")
+                            .map((value) => value.trim())
+                            .filter(Boolean),
                         })
                       }
                     >

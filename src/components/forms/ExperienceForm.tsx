@@ -5,6 +5,7 @@ import { useResumeStore, WorkExperience } from "@/store/resume.store";
 import { updateResume as apiUpdateResume } from "@/apis/resume.api";
 import { useParams } from "next/navigation";
 import { Plus, Trash2, ChevronDown, ChevronUp, Calendar } from "lucide-react";
+import { generateExperience } from "@/apis/ai.api";
 
 function uid() {
   return Math.random().toString(36).slice(2);
@@ -69,6 +70,32 @@ export default function ExperienceForm({ onAIRequest }: Props) {
     },
     [resumeId, updateSection, setSaveStatus]
   );
+
+  const handleGenerate = async (payload: {
+    index: number;
+    jobRole: string;
+    techStack: string[];
+    experienceLevel: string;
+    yearsOfExperience: number;
+  }) => {
+    try {
+      const generated = await generateExperience({
+        jobRole: payload.jobRole,
+        experienceLevel: payload.experienceLevel,
+        yearsOfExperience: payload.yearsOfExperience,
+        techStack: payload.techStack,
+      });
+
+      const updated = entries.map((entry, idx) =>
+        idx === payload.index ? { ...entry, description: generated } : entry
+      );
+
+      setEntries(updated);
+      debouncedSave(updated);
+    } catch {
+      console.error("Failed to generate experience description");
+    }
+  };
 
   useEffect(() => {
     const handleAIApply = (event: Event) => {
@@ -161,7 +188,7 @@ export default function ExperienceForm({ onAIRequest }: Props) {
 
       {entries.map((entry, idx) => (
         <div
-          key={entry.id}
+          key={idx}
           className="card fade-in"
           style={{ padding: 0, overflow: "hidden" }}
         >
@@ -309,8 +336,7 @@ export default function ExperienceForm({ onAIRequest }: Props) {
                       type="button"
                       className="btn btn-accent btn-sm"
                       onClick={() =>
-                        onAIRequest({
-                          type: "experience",
+                        handleGenerate({
                           index: idx,
                           jobRole: entry.position || entry.company || "Professional",
                           techStack: entry.techStackInput

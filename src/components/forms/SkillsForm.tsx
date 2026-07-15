@@ -95,21 +95,6 @@ export default function SkillsForm({ onAIRequest }: Props) {
       <div className="field">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
           <label className="label" style={{ margin: 0 }}>Add Skills</label>
-          {onAIRequest && (
-            <button
-              type="button"
-              className="btn btn-accent btn-sm"
-              onClick={() =>
-                onAIRequest({
-                  type: "skills",
-                  jobTitle: (resume.personalInfo as { jobTitle?: string })?.jobTitle || "",
-                  experienceLevel: "",
-                })
-              }
-            >
-              ✦ Generate with AI
-            </button>
-          )}
         </div>
 
         {/* Tag input area */}

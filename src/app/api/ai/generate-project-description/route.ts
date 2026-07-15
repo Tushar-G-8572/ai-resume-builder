@@ -6,8 +6,8 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(req:NextRequest) {
  try{
   const body:GenerateDescriptionBody = await req.json();
-  const {techStack,experienceLevel,jobTitle} = body
-  if(!techStack || !experienceLevel || !jobTitle){
+  const {techStack,jobTitle} = body
+  if(!techStack  || !jobTitle){
    return NextResponse.json<APIresponse>({
     success:false,
     message:"All fields are required"
@@ -22,9 +22,6 @@ export async function POST(req:NextRequest) {
             
             Job Title:
             ${jobTitle}
-            
-            Experience Level:
-            ${experienceLevel}
             
             Tech Stack:
             ${techStack}
